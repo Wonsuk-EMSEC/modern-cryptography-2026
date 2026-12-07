@@ -6,12 +6,12 @@
       "english_sha256": "f700f0302b05a9c20f1a472a561c6938a218478ac76b1a0ca268720b82b2acf2"
     },
     "README.md": {
-      "korean_sha256": "a82a39a267429e63a4799d65405b335bc92bc4a6e1207d5a2617c25954b27d62",
-      "english_sha256": "084be9846c479ce92e2ba0ad7f992f582ea7e82c2fb6e6fbed3d6c4680331dde"
+      "korean_sha256": "467b38b7fb7c32a8b950efe28b33359c3eb0c704cd3ade55953df3eb9bdc7275",
+      "english_sha256": "616f8bcc5ba524202b8f8401e4c921df722ff0f62a6a017c947bb40727f2f4df"
     },
     "docker/README.md": {
-      "korean_sha256": "da82947c6d874fe174d31e7133184fe19a79b79bb16edd9d663556f01a91f6f5",
-      "english_sha256": "5d554bf0102a0bccec3e1e2e5c455f7b579b83677582d15d667ed004fe99a9f2"
+      "korean_sha256": "0d66649dd4117d7ca74c32bee2d9e92e14c4d015f3600a2903f0888a49c27c73",
+      "english_sha256": "d47bc8b3b86a439f9ac0f379a7fbc61142542d57b3165f144525e46cc19ffb5b"
     },
     "docker/lab01-ssh-target/README.md": {
       "korean_sha256": "9bc6fd73c9fe06ddbf626c5c22ee5a71d014ee53a655a6e4c2220aa9fe3ae783",
@@ -188,6 +188,46 @@
     "labs/lab04/part08/README.md": {
       "korean_sha256": "275ad5aeb98128a53465741a3d645a70db4aa63fafe01c440eb964b81a98eda6",
       "english_sha256": "309a56c03ed75469f5d2bf8152f3dc1c2a4b4a188ce6f95aa8086504c699d0ba"
+    },
+    "labs/lab05/README.md": {
+      "korean_sha256": "c2b6cb059118ebdb3045182d7da622a595f0ff83aab7b59f741d5e4756ec2a32",
+      "english_sha256": "5f3fbfad7b47ca061541bc3ffd0c18cad7c8f2092f120652398c8b49171e69a6"
+    },
+    "labs/lab05/REPORT_TEMPLATE.md": {
+      "korean_sha256": "f9a96e552c25c2e5d98c375f753dad182cf01ea338d27612d7500526f50a101b",
+      "english_sha256": "45d51fe059c8949fa3ef5753c0a4f8e5360765a4258c58b894a7b7f2f9fc3c21"
+    },
+    "labs/lab05/part01/README.md": {
+      "korean_sha256": "38d19087993b066528b69eb67a09c38b28d080dcf346aaf1fd5cf155015a0809",
+      "english_sha256": "80ad7aed941687a2bc9138eb2908ac186c9a2272342a779dcad5ae574aadf954"
+    },
+    "labs/lab05/part02/README.md": {
+      "korean_sha256": "14da45edbcda330241ddb82f409827ab10454cfd281f36e27e2f60a8eca875dd",
+      "english_sha256": "1acb43e2cb15757cffc19c7e98a1bf8efc94aad264f0ba533a9c8d033af3ab51"
+    },
+    "labs/lab05/part03/README.md": {
+      "korean_sha256": "7cec681d1c70fcd1648fae7d4f064b45f009ced5d45b980587190fcc5e6761a0",
+      "english_sha256": "0dfc8db5fb6ed9eafa94c9bef16660a79675a68a5c7e8d708f0dde972e7b954f"
+    },
+    "labs/lab05/part04/README.md": {
+      "korean_sha256": "1350cc6020c606300ac3320caf4d34f2192c31148c66d7b98d3971814943348e",
+      "english_sha256": "fd384576bf4d054cfe23ac3716d5e4639c64546f046d38a57c35d6aaaa5e2bb6"
+    },
+    "labs/lab05/part05/README.md": {
+      "korean_sha256": "d7b5cb8d5c738963013aecd7c16e6dcbb9a9d4a6c835c8da5650b75555de46c7",
+      "english_sha256": "26c886fd78ba7e0e3f1bc6a9eaa2768cf5670a5daa2f6917fd0d633e42c142d0"
+    },
+    "labs/lab05/part06/README.md": {
+      "korean_sha256": "115bcc96295454e4c918e2a83245b66da301993c69e166f6b7cc029c6bec3202",
+      "english_sha256": "b7260f93e9f39933470879abc8014fd7a250c04f6619d3a0fc65c40b80194a65"
+    },
+    "labs/lab05/part07/README.md": {
+      "korean_sha256": "063f3a4e69d23292dcee95b08295969d56239ab14a0fd4cbb8d61d4bb793229b",
+      "english_sha256": "03dd0c96cdd6a9d3254d14797db3b35fa3efc79e73af8b2a1b1cded076d434d0"
+    },
+    "labs/lab05/part08/README.md": {
+      "korean_sha256": "7e06017268ffdf0c0dfe57f7bb8b68836af01292f7438a2eb07250cb03da30c3",
+      "english_sha256": "bfaf8048a78db570ca2f2dd451eb0f6fed62472c96c715852ffd5d5acf777d9f"
     }
   }
 }

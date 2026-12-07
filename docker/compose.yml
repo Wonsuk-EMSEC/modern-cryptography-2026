@@ -142,6 +142,98 @@ services:
       retries: 20
       start_period: 10s
 
+  lab05-alice:
+    profiles:
+      - lab05
+    image: modern-cryptography-2026
+    working_dir: /workspace
+    user: student
+    command: ["sleep", "infinity"]
+    environment:
+      GNUPGHOME: /tmp/lab05/gnupg
+      LAB05_ACTOR: alice
+      LAB05_EXCHANGE: /exchange
+    volumes:
+      - ..:/workspace
+      - ../labs/lab05/output/manual-exchange:/exchange
+    tmpfs:
+      - /tmp
+    network_mode: none
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  lab05-bob:
+    profiles:
+      - lab05
+    image: modern-cryptography-2026
+    working_dir: /workspace
+    user: student
+    command: ["sleep", "infinity"]
+    environment:
+      GNUPGHOME: /tmp/lab05/gnupg
+      LAB05_ACTOR: bob
+      LAB05_EXCHANGE: /exchange
+    volumes:
+      - ..:/workspace
+      - ../labs/lab05/output/manual-exchange:/exchange
+    tmpfs:
+      - /tmp
+    network_mode: none
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  lab05-charlie:
+    profiles:
+      - lab05
+    image: modern-cryptography-2026
+    working_dir: /workspace
+    user: student
+    command: ["sleep", "infinity"]
+    environment:
+      GNUPGHOME: /tmp/lab05/gnupg
+      LAB05_ACTOR: charlie
+      LAB05_EXCHANGE: /exchange
+    volumes:
+      - ..:/workspace
+      - ../labs/lab05/output/manual-exchange:/exchange
+    tmpfs:
+      - /tmp
+    network_mode: none
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  lab05-eve:
+    profiles:
+      - lab05
+    image: modern-cryptography-2026
+    working_dir: /workspace
+    user: student
+    command: ["sleep", "infinity"]
+    environment:
+      GNUPGHOME: /tmp/lab05/gnupg
+      LAB05_ACTOR: eve
+      LAB05_EXCHANGE: /exchange
+    volumes:
+      - ..:/workspace
+      - ../labs/lab05/output/manual-exchange:/exchange
+    tmpfs:
+      - /tmp
+    network_mode: none
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
 networks:
   lab01-ssh-internal:
     internal: true

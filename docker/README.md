@@ -42,6 +42,7 @@ docker/
 | Lab02 | `ghcr.io/wonsuk-emsec/modern-cryptography-2026-lab02-target:2026-lab02-v1` (`lab02-target`) | Part 4–6에서만 Compose가 필요 시 다운로드 |
 | Lab03 | `ghcr.io/wonsuk-emsec/modern-cryptography-2026-lab03-target:2026-lab03-v1` (`lab03-target`) | Part06·08의 로컬 대상 선택 시 Compose가 필요 시 다운로드 |
 | Lab04 | `modern-cryptography-2026-lab04-ca` (`lab04-ca`), `modern-cryptography-2026-lab04-proxy` (`lab04-proxy`) | 각각 Part02·08의 CA와 Part04의 프록시; 공통 이미지 빌드 후 로컬 빌드 |
+| Lab05 | 추가 이미지 없음; 수동 역할 실습은 같은 이미지의 `lab05-alice`·`lab05-bob`·`lab05-charlie`·`lab05-eve` 서비스 | 자동 검사는 `course`, 역할별 실행은 선택적인 `lab05` 프로필 |
 
 Lab03에서 교수자 제공 서버를 선택하면 `lab03-target` 이미지는 필요하지
 않습니다. Lab04 Part03은 Part02에서 만든 인증서가 필요하지만 검증 자체는
@@ -133,7 +134,7 @@ docker compose -f docker/compose.yml --profile lab02 down
 **모든** 실습을 마쳤다면 수업 컨테이너, 실습 대상 컨테이너와 해당 네트워크를 제거합니다.
 
 ```console
-docker compose -f docker/compose.yml --profile lab01-ssh --profile lab02 --profile lab03 --profile lab04 down
+docker compose -f docker/compose.yml --profile lab01-ssh --profile lab02 --profile lab03 --profile lab04 --profile lab05 down
 ```
 
 ## Lab03 대상
@@ -175,6 +176,50 @@ docker compose -f docker/compose.yml --profile lab04 down
 
 브라우저의 CA 신뢰·프록시 설정과 실습 후 복구 절차는
 [Part04 안내](../labs/lab04/part04/README.md)를 따르세요.
+
+## Lab05 OpenPGP 실습
+
+[Lab05 안내](../labs/lab05/README.md)는 GnuPG를 포함한 공통 이미지로 실행합니다.
+자동 검사는 `course`에서 수행하고, 역할별 파일 교환은 같은 이미지를 사용하는
+Alice·Bob·Charlie·Eve 컨테이너에서 진행할 수 있습니다. 학생이 `apt`나 `pip`로
+도구를 따로 설치할 필요는 없습니다.
+
+**호스트의 저장소 루트**에서 공통 이미지를 빌드하고 공유 디렉토리를 만든 뒤
+역할 서비스를 시작합니다.
+
+```console
+docker compose -f docker/compose.yml build course
+mkdir -p labs/lab05/output/manual-exchange
+docker compose -f docker/compose.yml --profile lab05 up -d lab05-alice lab05-bob lab05-charlie lab05-eve
+docker compose -f docker/compose.yml --profile lab05 exec lab05-alice bash
+```
+
+마지막 명령으로 들어간 **Alice 컨테이너**에서 실행합니다. 먼저 Part01의
+키 생성·공개키 내보내기 TODO를 완성하세요.
+
+```console
+cd /workspace
+python3 -m labs.lab05.actor init
+python3 -m labs.lab05.actor gpg -- --list-keys
+```
+
+`actor init`은 해당 역할의 연습용 비밀번호를 화면에 표시하지 않고 입력받습니다.
+다른 역할도 서비스 이름을 바꿔 같은 방식으로 시작합니다. 모든 역할의
+`GNUPGHOME`은 `/tmp/lab05/gnupg`이지만, `/tmp`는 각 컨테이너의 독립된
+메모리 파일시스템입니다. 개인키·비밀번호·폐기 인증서는 이 개인 공간에 남고,
+공유한 `/exchange`에는 공개키·암호문·서명 등 교환할 파일만 둡니다.
+Part08의 의도적인 개인키 유출 실험은 해당 Part의 안내에 따라 수행하세요.
+
+역할 컨테이너는 네트워크를 사용하지 않습니다. 컨테이너를 중지·제거하면
+`/tmp`의 개인키와 비밀번호가 사라지므로 새로 생성한 공개키의 지문을 다시
+확인해야 합니다. 자동 검사용 개인 키링도 `course`의
+`/tmp/course-lab05/` 아래에 두며 공유 저장소에 저장하지 않습니다.
+
+역할별 실습을 마치면 셸에서 `exit`하고 **호스트**에서 종료합니다.
+
+```console
+docker compose -f docker/compose.yml --profile lab05 down
+```
 
 ## 이후 실습 추가하기
 

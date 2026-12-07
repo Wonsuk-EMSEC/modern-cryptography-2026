@@ -35,6 +35,7 @@ labs/lab02/part7_aes_cpa/plots/
 /labs/example_traces.png
 /labs/key_guess_scores_byte_*.png
 /labs/lab04/*/output/
+/labs/lab05/output/
 /labs/sample_correlations_byte_*.png
 lab02-target-image.tar.gz
 

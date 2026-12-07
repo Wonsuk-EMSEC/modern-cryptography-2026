@@ -15,6 +15,7 @@ RUN apt-get update \
         gcc \
         gdb \
         git \
+        gnupg \
         aircrack-ng \
         john \
         libssl-dev \

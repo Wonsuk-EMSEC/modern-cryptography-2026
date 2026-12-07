@@ -42,6 +42,7 @@ only for the Parts that need it.
 | Lab02 | `ghcr.io/wonsuk-emsec/modern-cryptography-2026-lab02-target:2026-lab02-v1` (`lab02-target`) | Compose downloads it when needed for Parts 4–6 |
 | Lab03 | `ghcr.io/wonsuk-emsec/modern-cryptography-2026-lab03-target:2026-lab03-v1` (`lab03-target`) | Compose downloads it when the local target is selected for Parts 06 and 08 |
 | Lab04 | `modern-cryptography-2026-lab04-ca` (`lab04-ca`), `modern-cryptography-2026-lab04-proxy` (`lab04-proxy`) | Build locally after `course`, for the CA in Parts 02 and 08 and the proxy in Part04 |
+| Lab05 | No additional image; manual roles use `lab05-alice`, `lab05-bob`, `lab05-charlie`, and `lab05-eve` from the shared image | Automated checks use `course`; role-based execution uses the optional `lab05` profile |
 
 If you select the instructor-hosted server for Lab03, you do not need the
 `lab03-target` image. Lab04 Part03 needs the certificate produced in Part02,
@@ -139,7 +140,7 @@ When finished with **all** labs, remove the course container, the lab target con
 and their networks:
 
 ```console
-docker compose -f docker/compose.yml --profile lab01-ssh --profile lab02 --profile lab03 --profile lab04 down
+docker compose -f docker/compose.yml --profile lab01-ssh --profile lab02 --profile lab03 --profile lab04 --profile lab05 down
 ```
 
 ## Lab03 target
@@ -183,6 +184,52 @@ docker compose -f docker/compose.yml --profile lab04 down
 
 For browser trust, proxy settings, and cleanup, see
 [Part04](../labs/lab04/part04/README.md).
+
+## Lab05 OpenPGP exercises
+
+[Lab05](../labs/lab05/README.md) uses the shared image with GnuPG. Automated
+checks run in `course`; role-based file exchange can use Alice, Bob, Charlie,
+and Eve containers running the same image. Students do not need to install
+tools with `apt` or `pip`.
+
+From the **repository root on the host**, build the shared image, create the
+exchange directory, and start the actor services:
+
+```console
+docker compose -f docker/compose.yml build course
+mkdir -p labs/lab05/output/manual-exchange
+docker compose -f docker/compose.yml --profile lab05 up -d lab05-alice lab05-bob lab05-charlie lab05-eve
+docker compose -f docker/compose.yml --profile lab05 exec lab05-alice bash
+```
+
+Run the following in the **Alice container** opened by the last command.
+First complete Part01's key-generation and public-key export TODOs.
+
+```console
+cd /workspace
+python3 -m labs.lab05.actor init
+python3 -m labs.lab05.actor gpg -- --list-keys
+```
+
+`actor init` prompts for that role's practice passphrase without displaying
+it. Start the other roles in the same way by changing the service name.
+Every role has `GNUPGHOME=/tmp/lab05/gnupg`, but each container has its own
+memory filesystem at `/tmp`. Private keys, passphrases, and revocation
+certificates remain there. Put only exchange materials such as public keys,
+ciphertexts, and signatures in shared `/exchange`. Follow Part08's instructions
+for the deliberate private-key disclosure experiment.
+
+Actor containers have no network access. Stopping or removing a container
+discards the private keys and passphrases in `/tmp`; verify the fingerprints of
+newly generated public keys again. Automated checks also keep their private
+keyrings under `/tmp/course-lab05/` in `course`, outside the shared repository.
+
+After the role-based exercises, run `exit` to leave the shell, then stop the
+services from the **host**:
+
+```console
+docker compose -f docker/compose.yml --profile lab05 down
+```
 
 ## Adding a future lab
 

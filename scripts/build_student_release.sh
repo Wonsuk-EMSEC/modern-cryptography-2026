@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Lab01–Lab04 student archive. Lab04 local services build from this archive.
+# Build the Lab01–Lab05 student archive. Lab04 local services build from this archive.
 set -euo pipefail
 
 usage() {
@@ -53,11 +53,13 @@ required_files=(
     labs/lab04/part07/data/certificate.crt
     labs/lab04/part07/data/flag.enc
     labs/lab04/part07/data/wordlist.txt
+    labs/lab05/data/message.txt
+    labs/lab05/data/notice.txt
 )
 for required_file in "${required_files[@]}"; do
     if [[ ! -f "$repo_root/$required_file" ]]; then
         echo "missing course data file: $required_file" >&2
-        echo "check the instructor Lab01–Lab04 preparation steps before packaging" >&2
+        echo "check the instructor Lab01–Lab05 preparation steps before packaging" >&2
         exit 2
     fi
 done
@@ -376,6 +378,56 @@ student_paths=(
     labs/lab04/part08/data/.gitkeep
     labs/lab04/part08/revoke.py
     labs/lab04/part08/check.py
+    en/labs/lab05/README.md
+    en/labs/lab05/REPORT_TEMPLATE.md
+    labs/lab05/__init__.py
+    labs/lab05/README.md
+    "labs/lab05/#6_Crypto Application_Email Encryption.pdf"
+    labs/lab05/REPORT_TEMPLATE.md
+    labs/lab05/Makefile
+    labs/lab05/common.py
+    labs/lab05/packets.py
+    labs/lab05/actor.py
+    labs/lab05/setup.py
+    labs/lab05/check.py
+    labs/lab05/student.py
+    labs/lab05/data/message.txt
+    labs/lab05/data/notice.txt
+    labs/lab05/tests/test_materials.py
+    labs/lab05/tests/test_packets.py
+    labs/lab05/tests/support.py
+    labs/lab05/part01/README.md
+    en/labs/lab05/part01/README.md
+    labs/lab05/part01/starter/keys.py
+    labs/lab05/part01/tests/check.py
+    labs/lab05/part02/README.md
+    en/labs/lab05/part02/README.md
+    labs/lab05/part02/starter/encryption.py
+    labs/lab05/part02/tests/check.py
+    labs/lab05/part03/README.md
+    en/labs/lab05/part03/README.md
+    labs/lab05/part03/starter/recipients.py
+    labs/lab05/part03/tests/check.py
+    labs/lab05/part04/README.md
+    en/labs/lab05/part04/README.md
+    labs/lab05/part04/starter/signatures.py
+    labs/lab05/part04/tests/check.py
+    labs/lab05/part05/README.md
+    en/labs/lab05/part05/README.md
+    labs/lab05/part05/starter/messages.py
+    labs/lab05/part05/tests/check.py
+    labs/lab05/part06/README.md
+    en/labs/lab05/part06/README.md
+    labs/lab05/part06/starter/substitution.py
+    labs/lab05/part06/tests/check.py
+    labs/lab05/part07/README.md
+    en/labs/lab05/part07/README.md
+    labs/lab05/part07/starter/trust.py
+    labs/lab05/part07/tests/check.py
+    labs/lab05/part08/README.md
+    en/labs/lab05/part08/README.md
+    labs/lab05/part08/starter/revocation.py
+    labs/lab05/part08/tests/check.py
 )
 for student_path in "${student_paths[@]}"; do
     if [[ ! -e "$repo_root/$student_path" ]]; then

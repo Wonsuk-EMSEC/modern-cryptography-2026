@@ -1,0 +1,4 @@
+Modern Cryptography Applications 2026
+Lab05 practice delivery: this document contains synthetic course material.
+Recipient: Bob
+Request: verify the sender's key before accepting the document.
