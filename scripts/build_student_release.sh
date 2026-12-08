@@ -380,10 +380,12 @@ student_paths=(
     labs/lab04/part08/check.py
     en/labs/lab05/README.md
     en/labs/lab05/REPORT_TEMPLATE.md
+    en/labs/lab05/SCENARIO.md
     labs/lab05/__init__.py
     labs/lab05/README.md
     "labs/lab05/#6_Crypto Application_Email Encryption.pdf"
     labs/lab05/REPORT_TEMPLATE.md
+    labs/lab05/SCENARIO.md
     labs/lab05/Makefile
     labs/lab05/common.py
     labs/lab05/packets.py
