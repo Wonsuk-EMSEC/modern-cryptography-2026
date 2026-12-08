@@ -84,7 +84,7 @@ provided in `VALIDSIG`.
 
 The original/valid signature verifies; message/signature tampering and missing public keys are rejected. A key without established identity trust can still verify signature math. A mathematically valid Eve signature is not Alice if the full fingerprints differ.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. Compare the actual signer and results for the original, modified message, modified signature, and Eve's signature.
 2. Why are a missing public key and unestablished identity trust different states?

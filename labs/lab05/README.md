@@ -3,52 +3,25 @@
 **한국어** | [English](../../en/labs/lab05/README.md)
 
 **예상 소요 시간:** 6–8시간, 2–3차시. **실행 환경:** 수업용 Docker.
-여덟 Part를 모두 수행합니다. 암호 알고리즘은 GnuPG로 실행하고, Python 3의
-TODO에서 도구 호출·키 선택·상태 해석·수락 정책을 구현합니다.
 
-## 학습 목표와 호환성 범위
+**Alice가 Bob에게 파일을 보냅니다. Bob만 읽게 하려면 무엇이 필요하고,
+Bob은 그 파일을 정말 Alice가 보냈는지 어떻게 확인할까요?**
+이번 실습에서는 직접 파일을 암호화하고 서명한 뒤, Eve가 공개키를 바꿔치기하거나
+개인키를 얻었을 때 무엇이 달라지는지 관찰합니다. Charlie는 다중 수신자와
+신뢰 경로 실험에 참여합니다.
 
-Lab02의 대칭키 암호, Lab03의 RSA와 전자서명, Lab04의 신뢰를 실제 파일 전달에
-연결합니다. 암호화와 송신자 인증의 차이, 하이브리드 암호화의 효율성, 공개키
-바꿔치기, Web of Trust, 개인키 유출과 폐기의 영향을 실험합니다.
+- **할 일:** 여덟 Part의 Python TODO에서 GnuPG 호출, 키 선택, 결과 해석과
+  수락·거부 조건을 구현합니다. 암호 알고리즘 연산은 GnuPG가 수행합니다.
+- **확인할 결과:** 정상 전달에서는 Bob이 원문을 복구하고 Alice의 서명을 확인합니다.
+  변조·송신자 사칭은 거부되는지, 키 바꿔치기·개인키 유출에는 어떤 보호가 필요한지 비교합니다.
+- **시작할 곳:** [환경 준비](#환경-준비와-실행-순서)를 마친 뒤
+  [Part01 안내](part01/README.md)를 따라 `starter/keys.py`의 `create_identity`와
+  `export_public_key`를 먼저 구현합니다. 그다음 `setup`으로 실습 키를 준비하세요.
 
-이번 실습은 **RFC 4880의 v4 RSA 키·패킷 형식을 사용하는 호환성 실습**입니다.
-일반 RSA 알고리즘과 [SC] 주키·[E] 서브키의 Key Flags를 사용합니다.
-RSA 3072비트, AES-256, SHA-256 메시지 서명, 압축 비활성화, `pgp` 신뢰 모델을 명시합니다.
-RSA 메시지 서명은 **RSASSA-PKCS1-v1_5**, 세션 키 보호는
-**RSAES-PKCS1-v1_5**이며 Lab03의 RSA-PSS와 구분합니다.
-현행 [RFC 9580](https://www.rfc-editor.org/rfc/rfc9580.html)은 현대 OpenPGP의
-기준으로 RFC 4880을 대체하며, [§12.4](https://www.rfc-editor.org/rfc/rfc9580.html#section-12.4)는
-새 RSA 키 생성을 권장하지 않습니다. 이 수업의 RSA·SEIPD v1 구성을 현대
-권장 구성으로 해석하지 마세요. 타원곡선 연산은 다루지 않습니다.
+## 실습 구성
 
-SHA-256 메시지 서명과 달리 v4 지문과 SEIPD v1 MDC에는 SHA-1이 사용됩니다.
-키 버전과 개별 패킷 버전은 별개입니다. 다음 형식은 옵션을 지정했다는 이유로
-가정하지 말고 실제 생성 파일의 패킷 분석으로 확인합니다.
-
-| Component | Format |
-|---|---|
-| Primary Key and Subkey | Version 4 |
-| Public-Key Encrypted Session Key | PKESK version 3, Tag 1 |
-| Encrypted Data | SEIPD version 1, Tag 18, MDC |
-| Message Signature | Signature version 4, Tag 2, SHA-256 |
-| One-Pass Signature | Tag 4 |
-| Literal Data | Tag 11 |
-
-SEIPD v2와 AEAD는 [Part02](part02/README.md)에서 이론적으로만 소개합니다.
-`--rfc4880` 등 설치 버전이 지원하는 옵션을 확인하고, `--force-mdc` 같은
-호환성 옵션 하나만으로 실제 형식을 입증하지 마세요. 정상 실습에서 무결성
-검사를 끄거나 신뢰 검사를 일괄적으로 우회하지 않습니다.
-
-확인 환경 GnuPG 2.4.4에서는 수신자 키의 기본 자기서명 AEAD 선호 때문에
-`--rfc4880`만 지정해도 **초안 형식의 Tag 20 AEAD**가 생성되었습니다. 이는
-RFC 9580의 SEIPD v2(Tag 18)와 다른 형식입니다. 공통 래퍼는 키 생성에
-`--default-preference-list 'AES256 SHA256 Uncompressed'`를 함께 지정합니다.
-AEAD 선호 항목을 광고하지 않고 MDC 지원은 유지한 새 키에서 실제
-PKESK v3(Tag 1)·SEIPD v1(Tag 18)을 확인했습니다. 구형 `--force-mdc`는
-이 환경에서 효과가 없으므로 형식 선택의 근거로 삼지 않습니다.
-**기존 키의 자기서명 선호는 자동으로 바뀌지 않습니다.** 이전 자료가 있으면
-아래의 새 작업 공간 준비 절차로 키를 다시 생성하고 패킷을 재확인하세요.
+Lab02의 대칭키 암호, Lab03의 전자서명, Lab04의 신뢰를 파일 전달에 연결합니다.
+아래 순서로 진행하며 각 Part의 README에서 구현 방법과 체크포인트 질문을 확인하세요.
 
 | Part | 주제 | 주요 구현과 관찰 |
 |---|---|---|
@@ -61,15 +34,16 @@ PKESK v3(Tag 1)·SEIPD v1(Tag 18)을 확인했습니다. 구형 `--force-mdc`는
 | [07](part07/README.md) | Web of Trust | 키 인증, Ownertrust, Key Validity |
 | [08](part08/README.md) | Key Revocation and Forward Secrecy | 개인키 유출, 폐기 정보 배포, 과거 메시지 복호화 |
 
+이 실습은 RSA 3072비트·AES-256·SHA-256을 사용하는 **RFC 4880 호환성 실습**이며,
+현대 OpenPGP의 권장 구성을 뜻하지 않습니다. 공통 도구의 설정을 유지하세요.
+키 설정과 패킷 형식의 상세 설명은 [Part01](part01/README.md)·[Part02](part02/README.md)에 있습니다.
+
 ## 자료와 실습 경계
 
 - 각 [Part 안내](part01/README.md)와 해당 `starter/`·`tests/`: 학생 코드와 Part별 검사.
-- [student.py](student.py): Part별 함수를 공통 도구에 연결하는 파일. 학생 TODO는 각 Part의 코드에 있습니다.
 - [common.py](common.py): 격리된 키링·비밀번호 파일로 GnuPG를 실행하는 공통 도구.
-- [setup.py](setup.py): 학생의 Part01 함수를 호출해 실행 자료를 준비하는 도구.
-- [check.py](check.py): 실제 암·복호화와 거부 사례를 검사하는 도구.
 - [data/message.txt](data/message.txt), [data/notice.txt](data/notice.txt): 합성 입력.
-- [제출 보고서 양식](REPORT_TEMPLATE.md): 측정과 확인 질문 답변 기록.
+- [제출 보고서 양식](REPORT_TEMPLATE.md): 측정과 체크포인트 질문 답변 기록.
 
 Alice, Bob, Charlie, Eve는 가상의 참여자입니다. Eve는 Bob과 같은 이름·이메일의
 UID를 사용하지만 다른 키를 보유합니다. 제공된 합성 자료와 이 실습에서 생성한
@@ -77,16 +51,25 @@ UID를 사용하지만 다른 키를 보유합니다. 제공된 합성 자료와
 사용하지 않습니다. Part01–08의 모든 암호 연산은 Docker 안에서 실행합니다. 문서 마지막의
 Thunderbird 이메일 선택 과제는 실제 개인 메일을 사용하는 별도 예외입니다.
 
-자동 검사에서 개인키와 참여자별 비밀번호 파일은 컨테이너 내부의
-`/tmp/course-lab05/<session>/actors/<name>/`에 각각 보관됩니다. 비밀번호 파일의
-권한은 소유자만 읽고 쓸 수 있는 `0600`입니다. 저장소의
-`labs/lab05/output/checker/exchange/`에는 교환할 공개 자료만 둡니다. 개인키·비밀번호·
-원시 세션 키를 저장소, 공유 폴더, 실행 로그나 보고서에 넣지 마세요.
-Part02·03·08의 세션 키 추출과 Part08의 개인키 유출은 **실행 중 생성한 연습
-자료에 한해 의도적으로 수행**합니다. 비교 결과나 성공 여부만 기록합니다.
-폐기 인증서는 Part08에서 의도적으로 배포할 때까지 개인 영역에 보관합니다.
+개인키와 비밀번호는 컨테이너 내부 `/tmp`에, 공개 결과는
+`labs/lab05/output/checker/exchange/`에 저장됩니다. 개인키·비밀번호·원시 세션 키를
+공유 폴더나 보고서에 넣지 마세요. 키 유출 실험도 생성한 연습 자료로만 수행하며,
+폐기 인증서는 Part08에서 배포할 때까지 비공개로 보관합니다.
 
 ## 환경 준비와 실행 순서
+
+```mermaid
+flowchart LR
+    A["Docker 환경 준비"] --> B["자료 검사 · make test"]
+    B --> C["Part01 · create_identity와 export_public_key 구현"]
+    C --> D["setup · 네 참여자의 키 준비"]
+    D --> E["나머지 함수 구현 → 해당 Part 검사 · Part01–08"]
+```
+
+`make test` 통과는 실습 완료를 뜻하지 않습니다.
+
+아래 자동 검사는 `course` 컨테이너 하나에서 네 참여자의 키링을 분리해 실행합니다.
+뒤에 나오는 네 역할 컨테이너는 역할별로 직접 관찰할 때 사용하는 별도 실행 방식입니다.
 
 Docker를 실행한 뒤 **호스트의 저장소 루트**에서 공통 이미지를 다시 빌드하세요.
 GnuPG는 Dockerfile에 포함되어 있어 별도 패키지 설치가 필요하지 않습니다.
@@ -109,13 +92,8 @@ make -C labs/lab05 test
 자신의 빌드에서도 버전을 직접 확인하고 실제 패킷 관찰값을 기록하세요.
 
 `make test`는 자료와 실행 도구를 검사하므로 TODO가 남아 있어도 통과해야 합니다.
-보고서에 실제 GnuPG 버전과 알고리즘·호환성 옵션을 기록하세요. 수신자와 서명자는
-이메일이나 짧은 Key ID 대신 전체 주키 지문으로 지정합니다.
-정상 암호화는 수신자 전체 지문을 별도 신뢰 기준과 비교한 뒤 로컬 인증하여
-실행합니다. Part07 이전에는 제공된 준비 도구가 격리된 송신자 키링에서 지문
-확인·로컬 인증을 준비하고, Part07에서 그 동작과 Ownertrust를 직접 구현해
-비교합니다. `allow_untrusted=True`는 Part06의 명시된 공격 재현 호출에서만
-허용합니다. 공통 래퍼와 정상 전달은 PGP 신뢰 정책을 유지합니다.
+보고서에 실제 GnuPG 버전과 사용한 옵션을 기록하세요. 키 선택과 신뢰 검증은
+각 Part의 안내를 따르며, 신뢰 검사 우회는 Part06의 지정된 공격 실험에서만 사용합니다.
 
 먼저 [Part01 학생 코드](part01/starter/keys.py)에서 `create_identity`와
 `export_public_key`를 구현하세요. 준비 도구도 이 함수를 사용하므로 아직 TODO이면
@@ -175,16 +153,50 @@ python3 -m labs.lab05.check --part 1 --workspace labs/lab05/output/checker-sessi
 
 ### 네 역할 컨테이너에서 직접 관찰하기
 
-자동 검사와 별도로 역할을 나누어 관찰할 때는 같은 공통 이미지를 사용하는
-네 컨테이너를 시작할 수 있습니다. **호스트의 저장소 루트**에서 실행하세요.
+자동 검사에서는 검사기가 참여자별 동작을 실행합니다. 역할 컨테이너는 Alice에서
+암호화하고 Bob에서 복호화하는 과정을 각 터미널에서 직접 관찰할 때 사용합니다.
+**Part01–08의 구현과 자동 검사는 `course` 하나로 진행할 수 있습니다.**
+
+각 역할의 터미널에서 공개키·암호문을 `/exchange`에 저장하면,
+다른 역할의 터미널에서 그 파일을 가져와 사용할 수 있습니다.
+
+```mermaid
+flowchart LR
+    alice["Alice 터미널<br/>lab05-alice"] <--> exchange["공유 폴더 /exchange<br/>공개키 · 암호문"]
+    charlie["Charlie 터미널<br/>lab05-charlie"] <--> exchange
+    exchange <--> bob["Bob 터미널<br/>lab05-bob"]
+    exchange <--> eve["Eve 터미널<br/>lab05-eve"]
+```
+
+화살표는 공유 파일을 읽고 쓰는 관계이며, 개인키는 각 컨테이너 내부 `/tmp`에 따로 보관합니다.
+
+먼저 **호스트의 저장소 루트**에서 네 컨테이너를 시작하세요.
 
 ```console
 mkdir -p labs/lab05/output/manual-exchange
 docker compose -f docker/compose.yml --profile lab05 up -d lab05-alice lab05-bob lab05-charlie lab05-eve
-docker compose -f docker/compose.yml --profile lab05 exec lab05-alice bash
 ```
 
-열린 **Alice 컨테이너**에서 Part01 함수를 구현한 뒤 실행하세요.
+<a id="role-terminals"></a>
+
+**역할별 터미널 열기:** Alice와 Bob을 관찰한다면 터미널 탭 두 개를 열면 편합니다.
+각 탭의 호스트 셸에서 저장소 루트로 이동한 뒤, 아래 명령 중 해당 역할의 명령 하나만
+실행하세요. `course` 컨테이너 안에서 입력하는 명령이 아닙니다.
+
+| 터미널 탭 | 접속 명령 |
+|---|---|
+| Alice | `docker compose -f docker/compose.yml exec lab05-alice bash` |
+| Bob | `docker compose -f docker/compose.yml exec lab05-bob bash` |
+| Charlie · 필요할 때 추가 | `docker compose -f docker/compose.yml exec lab05-charlie bash` |
+| Eve · 필요할 때 추가 | `docker compose -f docker/compose.yml exec lab05-eve bash` |
+
+네 탭을 모두 열 필요는 없습니다. 한 탭만 쓴다면 `exit`로 호스트에 돌아온 뒤
+다른 역할의 접속 명령을 실행하세요. `exit`는 접속한 셸만 닫으므로 컨테이너는
+계속 실행됩니다. 탭 이름을 역할 이름으로 지정하면 구분하기 쉽습니다.
+
+**각 역할의 초기화:** Part01의 `create_identity`와 `export_public_key`를 구현한 뒤,
+접속한 각 역할의 컨테이너에서 아래 명령을 실행하세요. 소스는 공유하므로 역할마다
+코드를 다시 작성할 필요는 없지만, 키는 역할별로 `init`해야 합니다.
 
 ```console
 cd /workspace
@@ -193,9 +205,8 @@ python3 -m labs.lab05.actor gpg -- --list-keys
 python3 -m labs.lab05.actor gpg -- --list-secret-keys
 ```
 
-처음 실행하는 `init`은 비어 있지 않은 실습용 비밀번호를 두 번 입력받습니다. 나머지 역할도
-서비스 이름을 `lab05-bob`, `lab05-charlie`, `lab05-eve`로 바꾸어 같은 절차를
-수행합니다. 역할별 GnuPG 명령은 위의 `actor gpg --`를 통해 실행하세요.
+처음 실행하는 `init`은 비어 있지 않은 실습용 비밀번호를 두 번 입력받습니다.
+역할별 GnuPG 명령은 위의 `actor gpg --`를 통해 실행하세요.
 `GNUPGHOME=/tmp/lab05/gnupg`는 각 컨테이너의 독립적인 tmpfs에 있고,
 교환 자료는 `/exchange`를 통해 전달합니다. 호스트의 대응 경로는
 `labs/lab05/output/manual-exchange/`이며 자동 검사 자료와 분리됩니다.
@@ -211,7 +222,7 @@ TODO 함수로, 신뢰 변경은 Part07의 TODO 함수로 수행하세요.
 ## 제출과 종료
 
 [보고서 양식](REPORT_TEMPLATE.md)에 따라 수정한 학생 소스, 여덟 Part의 실행
-명령·공개 결과·측정값과 **각 Part README의 확인 질문 전체 답변**을 제출하세요. 실제 GnuPG 버전과
+명령·공개 결과·측정값과 **각 Part README의 체크포인트 질문 전체 답변**을 제출하세요. 실제 GnuPG 버전과
 호환성 옵션, 실패하거나 재현하지 못한 항목도 기록합니다. 원시 세션 키,
 개인키·비밀번호·전체 개인 키링은 제출하지 않습니다. 교수자는 새로운 실행
 자료와 소스 검토로 평가할 수 있습니다.

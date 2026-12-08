@@ -36,7 +36,7 @@ python3 -m labs.lab05.part08.tests.check
 `make -C labs/lab05 grade PART=8`로도 같은 Part를 검사할 수 있습니다.
 다른 작업 공간을 준비했다면 검사에 `--workspace`로 같은 경로를 전달하세요.
 TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내되는 공개 산출물과
-실패 사례를 관찰하고, 아래 확인 질문 전체에 답하세요.
+실패 사례를 관찰하고, 아래 Checkpoint Questions 전체에 답하세요.
 
 ## 배경
 
@@ -52,6 +52,17 @@ Primary Key 폐기는 그 주키에 연결된 인증서 전체의 사용 판단�
 않습니다. [RFC 4880 §§5.2.1, 5.2.3.6](https://www.rfc-editor.org/rfc/rfc4880.html#section-5.2.1)
 
 **Revocation does not destroy the private key or restore the confidentiality of previously encrypted messages.**
+
+```mermaid
+flowchart LR
+    before["유출 전<br/>Eve: 과거 암호문 복호화 불가"] --> leak["Bob 암호화 서브키·비밀번호 유출<br/>Eve: 과거 암호문 복호화 가능"]
+    leak --> revoke["폐기 정보 배포"]
+    revoke --> fresh["갱신한 송신자<br/>Bob에게 새 암호화 거부"]
+    revoke --> stale["미갱신 송신자<br/>Bob에게 새 암호화 가능"]
+    leak -.-> archive["폐기 후에도 유출 키로<br/>과거 암호문 복호화 가능"]
+```
+
+폐기는 새 암호화의 수락 여부를 바꾸지만, 유출된 개인키나 이미 기록된 암호문을 없애지는 않습니다.
 
 ## 실습 내용
 
@@ -91,7 +102,7 @@ forward secrecy를 제공하는지, 실험 증거로 설명하세요. 폐기는 
 
 유출 전 Eve는 과거 암호문을 읽지 못하지만 사용 가능한 Bob의 복호화 키 유출 후에는 읽을 수 있습니다. 폐기 정보를 받은 참여자는 새 암호화를 거부하고 미갱신 참여자는 계속 시도할 수 있습니다. 폐기 이후에도 유출 키로 과거 메시지를 복호화하는 결과를 기록합니다.
 
-**확인 질문**
+## Checkpoint Questions
 
 1. 메시지마다 다른 세션 키가 있어도 장기 개인키 유출로 과거 암호문을 읽을 수 있는 이유는 무엇인가요?
 2. 폐기 인증서 생성·로컬 반영·다른 참여자에게 배포는 어떤 차이가 있나요?

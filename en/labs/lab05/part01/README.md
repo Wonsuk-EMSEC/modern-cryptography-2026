@@ -14,6 +14,16 @@ not printed slide numbers. Related slide titles are:
 - Page 24: **Key Ring**
 - Page 25: **Key Management in GnuPG**
 
+```mermaid
+flowchart LR
+    host["Host terminal<br/>Start and connect to containers"] --> course["course terminal<br/>setup · Part01 check"]
+    host -.-> alice["Alice tab · lab05-alice<br/>Initialize keys · list keys and fingerprints"]
+    host -.-> bob["Bob tab · lab05-bob<br/>Initialize keys · list keys and fingerprints"]
+```
+
+Automated checks need only `course`. For direct role observations, open Alice/Bob
+tabs using the [connection and initialization guide](../README.md#role-terminals).
+
 ## Preparation and files to edit
 
 No earlier Part is required. First implement the key-generation/public-key-export functions below and prepare the practice fixtures.
@@ -22,13 +32,13 @@ No earlier Part is required. First implement the key-generation/public-key-expor
 - [Check code: tests/check.py](../../../../labs/lab05/part01/tests/check.py)
 - [Shared GnuPG tool](../../../../labs/lab05/common.py) and [synthetic inputs](../../../../labs/lab05/data/)
 
-Run all commands in **`/workspace` inside the course container** after preparing
+Run the preparation and check commands below in **`/workspace` inside the course container** after preparing
 the environment in the shared guide. Follow its RSA 3072-bit/AES-256/SHA-256
 interoperability settings and experiment boundaries. Use only the supplied
 runtime-generated material; never leave private keys, passphrases, or raw
 session keys in the repository, shared directory, logs, or report.
 
-For initial preparation, implement `create_identity` and `export_public_key`, then run the following command once. Skip it when the workspace already exists. Follow the [shared guide](../README.md) for fresh output paths when regenerating fixtures.
+For initial preparation, implement `create_identity()` and `export_public_key()`, then run the following command once. Skip it when the workspace already exists. Follow the [shared guide](../README.md) for fresh output paths when regenerating fixtures.
 
 ```console
 python3 -m labs.lab05.setup --output labs/lab05/output/checker
@@ -75,7 +85,7 @@ certification signature are separate actions.
 ## Experiments
 
 **Goal:** Understand PGP key structure and public-key distribution. Implement
-`create_identity`, `export_public_key`, `import_key`, and `primary_fingerprints`.
+`create_identity()`, `export_public_key()`, `import_key()`, and `primary_fingerprints()`.
 
 | Step | Experiment |
 |---|---|
@@ -87,7 +97,7 @@ certification signature are separate actions.
 | 01-6 | Compare against an independent trusted full fingerprint, then locally certify normal recipient keys |
 | 01-7 | Check private-key passphrase protection and the automatically generated revocation certificate's location |
 
-`primary_fingerprints` must return only full primary-key fingerprints in order,
+`primary_fingerprints()` must return only full primary-key fingerprints in order,
 excluding subkey fingerprints. A key file's UID or a fingerprint delivered with
 that file cannot replace independent identity verification. The automated check
 provides an independently prepared reference fingerprint. Inspect protection
@@ -97,7 +107,15 @@ GnuPG features to consult: `--full-generate-key`, `--list-keys`,
 `--list-secret-keys`, `--fingerprint`, `--armor --export`, `--import`, and
 `--show-keys`.
 
-Inspect public metadata directly inside an initialized role container.
+**Run the commands below in initialized Alice/Bob role terminals, not course.**
+First confirm that `printenv LAB05_ACTOR` prints `alice` or `bob` for the intended
+tab. If the output is missing or different, check the [connection guide](../README.md#role-terminals).
+
+```console
+printenv LAB05_ACTOR
+```
+
+Once the role matches, inspect the following public metadata.
 
 ```console
 python3 -m labs.lab05.actor gpg -- --list-keys
@@ -118,7 +136,7 @@ versus exportable certifications.
 
 The primary/subkey are separate RSA3072 keys with separate fingerprints and [SC]/[E] uses. Inspect the binding signature and public-only export, then observe that normal delivery uses a key locally certified after full-fingerprint checking.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. How do the purposes and fingerprints of a Primary Key and Encryption Subkey differ?
 2. What do a matching email address, Key ID, and fingerprint each establish? Why is a separate trusted channel needed?

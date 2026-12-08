@@ -47,16 +47,20 @@ the file. Sign and Encrypt combines both in one message. Distinguish **four
 decisions**: decryption success, ciphertext MDC validation, signature validation,
 and the expected sender's fingerprint match.
 
-```text
-PKESK (Tag 1)
-SEIPD (Tag 18)
-    One-Pass Signature (Tag 4)
-    Literal Data (Tag 11)
-    Signature (Tag 2)
+```mermaid
+flowchart LR
+    file["File"] --> sign["Sign with Alice's private key"]
+    sign --> encrypt["Encrypt to Bob"]
+    encrypt --> decrypt["Bob decrypts<br/>Check MDC"]
+    decrypt --> verify["Verify signature<br/>Compare with independently verified Alice fingerprint"]
+    verify --> decision{"All checks pass?"}
+    decision -->|Yes| accept["Save authenticated plaintext"]
+    decision -->|No| reject["Reject · preserve existing output"]
 ```
 
-This sketch shows main packets only; it omits internal protection information
-such as the SEIPD v1 MDC. Use [Part04](../part04/README.md)'s detached signatures
+The message contains PKESK (Tag 1) and SEIPD (Tag 18). Inside SEIPD, the main
+packets are One-Pass Signature (Tag 4), Literal Data (Tag 11), and Signature
+(Tag 2), in that order. Use [Part04](../part04/README.md)'s detached signatures
 for the Signature Only comparison.
 [RFC 4880 §§5.4, 11.3](https://www.rfc-editor.org/rfc/rfc4880.html#section-11.3)
 
@@ -100,7 +104,7 @@ expected Alice fingerprint match separate. Compare against `decisions.csv`.
 
 Record the four decisions separately for Encryption Only, Signature Only, and Sign and Encrypt. Mark inapplicable decryption/MDC fields N/A. Eve can also produce valid ciphertext for Bob; Eve's valid signature does not satisfy Alice's identity. Inspect actual outer/inner packets of the combined message.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. Does the fact that only Bob can decrypt establish that Alice sent the message?
 2. Where are inline-signature packets located, and when can you inspect them?

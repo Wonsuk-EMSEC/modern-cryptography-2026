@@ -51,6 +51,16 @@ wrongly selected recipient. Verification against genuine Alice's key can still
 prevent accepting a modified original signature or a fresh Eve signature as an
 authenticated Alice message.
 
+```mermaid
+flowchart LR
+    fake["Eve's public key<br/>Same UID as Bob"] -.->|Mistakenly accepted as Bob's key| alice["Alice"]
+    alice -->|Encrypt to Eve's key| eve["Eve<br/>Decrypt, read, possibly modify"]
+    eve -->|Re-encrypt to real Bob's key| bob["Bob<br/>Decryption succeeds"]
+```
+
+The diagram assumes the attack explicitly bypasses the trust warning. Checking
+Bob’s full fingerprint through an independent channel before encryption blocks the substitution.
+
 ## Experiments
 
 **Goal:** Reproduce a middle-person attack when the binding between a public
@@ -87,7 +97,7 @@ accepted as Alice's identity.
 
 Ignoring the warning only in designated attack calls lets Eve read and re-encrypt to real Bob. Normal full-fingerprint/local-certification checks block substitution. Forwarding Alice's unchanged signed content preserves its signature; modified or freshly Eve-signed content is not accepted as Alice.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. Does this attack exploit RSA/AES or the binding between a public key and identity?
 2. Does Bob's successful decryption establish that Eve did not read the message on the way?

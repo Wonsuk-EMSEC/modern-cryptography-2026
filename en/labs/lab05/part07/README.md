@@ -65,6 +65,19 @@ certifier's ownertrust to other keys. **Delegation through OpenPGP Trust
 Signatures is outside this lab's scope**.
 [GnuPG trust thresholds](https://www.gnupg.org/documentation/manuals/gnupg/GPG-Configuration-Options.html)
 
+```mermaid
+flowchart LR
+    subgraph view["Evaluation in Alice's keyring · Experiment B"]
+        alice["Alice<br/>Own key: Ultimate"] -->|Locally certifies Bob's key| bob["Bob<br/>Validity: Full"]
+        bob -->|Exportably certifies Charlie's key| charlie["Charlie<br/>Validity depends on Bob's ownertrust"]
+        trust["Alice assigns Bob's ownertrust<br/>Unknown · Never · Marginal · Full"] -.->|Trust as a certifier| bob
+    end
+```
+
+Solid arrows show certifications; the dotted arrow shows Alice’s local ownertrust
+setting. Alice evaluates Charlie after importing his key with Bob’s certification;
+ownertrust does not propagate to Charlie.
+
 ## Experiments
 
 **Goal:** Distinguish key certification, ownertrust, and key validity in an
@@ -163,7 +176,7 @@ using `--list-sigs`, `--check-sigs`, `--export-ownertrust`, `--import-ownertrust
 
 In A, Bob remains fully valid under all four ownertrust settings after direct certification. Compare B/C/D paths and thresholds above against actual trustdb output. Distinguish raw labels such as unknown/undefined from their meanings; record validity codes rather than substituting fixed strings or simulated results.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. How does Alice directly certifying Bob differ from setting Bob's ownertrust to Full?
 2. Explain Charlie's observed validity under Unknown, Never, Marginal, and Full in relation to the thresholds.

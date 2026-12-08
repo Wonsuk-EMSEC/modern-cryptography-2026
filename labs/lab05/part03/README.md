@@ -37,7 +37,7 @@ python3 -m labs.lab05.part03.tests.check
 `make -C labs/lab05 grade PART=3`로도 같은 Part를 검사할 수 있습니다.
 다른 작업 공간을 준비했다면 검사에 `--workspace`로 같은 경로를 전달하세요.
 TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내되는 공개 산출물과
-실패 사례를 관찰하고, 아래 확인 질문 전체에 답하세요.
+실패 사례를 관찰하고, 아래 Checkpoint Questions 전체에 답하세요.
 
 ## 배경
 
@@ -46,6 +46,25 @@ TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내�
 37페이지 강의 그림의 K1·K2·K3·K4 표시는 서로 다른 세션 키가 아니라
 **같은 세션 키를 수신자별로 보호한 결과**를 뜻합니다.
 [RFC 4880 §5.1](https://www.rfc-editor.org/rfc/rfc4880.html#section-5.1)
+
+```mermaid
+flowchart LR
+    key["같은 세션 키 K"] --> bob["Bob 공개키로 보호"]
+    key --> charlie["Charlie 공개키로 보호"]
+    key --> alice["Alice 공개키로 보호"]
+    file["원본 파일"] --> aes["K로 한 번 암호화"]
+    key --> aes
+    subgraph message["수신자 3명 · 하나의 메시지"]
+        b["Bob용 PKESK"]
+        c["Charlie용 PKESK"]
+        a["Alice용 PKESK"]
+        data["SEIPD 1개"]
+    end
+    bob --> b
+    charlie --> c
+    alice --> a
+    aes --> data
+```
 
 크기 비교에는 압축하지 않은 **Binary OpenPGP 메시지**를 사용해 Armor·압축의
 영향을 제외합니다. 이론적인 고정 크기를 정답으로 가정하지 말고 실제
@@ -84,7 +103,7 @@ PKESK 수·SEIPD 수·암호문 바이트 수를 측정하세요.
 
 각 수신자 수에 맞는 PKESK와 하나의 SEIPD를 관찰합니다. 한 암호문에서 모든 지정 수신자는 같은 세션 키와 원문을 복구하고 Eve는 실패합니다. 아홉 조건의 실제 바이트 수를 기록하며 고정된 암호문 크기를 가정하지 않습니다.
 
-**확인 질문**
+## Checkpoint Questions
 
 1. 수신자 추가 시 파일 데이터와 세션 키 전달 부분은 각각 어떻게 달라지나요?
 2. 한 암호문을 읽는 수신자들의 세션 키 비교와 별도 암호문 사이의 키 비교는 어떤 결과를 기대하나요?

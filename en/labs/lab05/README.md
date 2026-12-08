@@ -3,57 +3,28 @@
 [한국어](../../../labs/lab05/README.md) | **English**
 
 **Estimated time:** 6–8 hours across 2–3 sessions. **Environment:** Course Docker.
-Complete all eight Parts. GnuPG performs the cryptographic algorithms; implement
-tool invocation, key selection, status interpretation, and acceptance policies
-in the Python 3 TODOs.
 
-## Learning objectives and interoperability scope
+**Alice sends a file to Bob. How can she make sure only Bob can read it,
+and how can Bob check that Alice really sent it?**
+Encrypt and sign files, then observe what changes when Eve substitutes a public
+key or obtains a private key. Charlie participates in the multiple-recipient
+and trust-path experiments.
 
-Connect symmetric encryption from Lab02, RSA and signatures from Lab03, and
-trust from Lab04 to actual file delivery. Explore encryption versus sender
-authentication, hybrid-encryption efficiency, public-key substitution, the Web
-of Trust, and the effects of private-key compromise and revocation.
+- **Your task:** Complete the Python TODOs across all eight Parts: invoke GnuPG,
+  select keys, interpret results, and implement acceptance and rejection rules.
+  GnuPG performs the cryptographic algorithms.
+- **What to observe:** In normal delivery, Bob recovers the original file and verifies
+  Alice’s signature. Check that tampering and sender impersonation are rejected,
+  and compare the protections needed against key substitution and private-key compromise.
+- **Where to start:** Complete [environment preparation](#environment-preparation-and-execution-order),
+  then follow [Part01](part01/README.md) to implement `create_identity` and
+  `export_public_key` in `starter/keys.py` first. Next, run `setup` to prepare the practice keys.
 
-This is an **interoperability exercise using RFC 4880 v4 RSA keys and packet
-formats**. Use general RSA algorithm IDs and [SC]/[E] Key Flags. Select RSA
-3072-bit, AES-256, SHA-256 message signatures, disabled compression, and the
-`pgp` trust model explicitly. Message signatures use **RSASSA-PKCS1-v1_5**;
-session-key protection uses **RSAES-PKCS1-v1_5**. Distinguish both from
-Lab03's RSA-PSS format. The current
-[RFC 9580](https://www.rfc-editor.org/rfc/rfc9580.html) defines modern OpenPGP and replaces RFC 4880;
-[§12.4](https://www.rfc-editor.org/rfc/rfc9580.html#section-12.4) discourages
-generating new RSA keys. Do not interpret this exercise's RSA and SEIPD v1
-configuration as a modern recommended configuration. Elliptic-curve operations
-are outside this lab's scope.
+## Lab overview
 
-Unlike SHA-256 message signatures, v4 fingerprints and SEIPD v1 MDC use SHA-1.
-Key version differs from each packet version. Confirm the following formats
-through actual packet analysis rather than assuming an option generated them.
-
-| Component | Format |
-|---|---|
-| Primary Key and Subkey | Version 4 |
-| Public-Key Encrypted Session Key | PKESK version 3, Tag 1 |
-| Encrypted Data | SEIPD version 1, Tag 18, MDC |
-| Message Signature | Signature version 4, Tag 2, SHA-256 |
-| One-Pass Signature | Tag 4 |
-| Literal Data | Tag 11 |
-
-Introduce SEIPD v2/AEAD only theoretically in [Part02](part02/README.md).
-Check options supported by the installed version, such as `--rfc4880`; an option
-such as `--force-mdc` alone does not prove the actual format. Never disable
-integrity verification or globally bypass trust checks in normal experiments.
-
-In the inspected GnuPG 2.4.4 environment, default recipient self-signature AEAD
-preferences produced **draft Tag 20 AEAD** even with `--rfc4880`. This differs
-from RFC 9580 SEIPD v2 (Tag 18). The shared wrapper also selects
-`--default-preference-list 'AES256 SHA256 Uncompressed'` during key generation.
-New keys without advertised AEAD preferences, while retaining MDC support,
-produced observed PKESK v3 (Tag 1)/SEIPD v1 (Tag 18). The obsolete `--force-mdc`
-has no effect in this environment and cannot establish the format.
-**Existing keys' self-signature preferences do not change automatically.**
-Regenerate earlier fixtures using the fresh-workspace procedure below and
-inspect the packets again.
+Connect symmetric encryption from Lab02, signatures from Lab03, and trust from
+Lab04 to file delivery. Follow the order below and read each Part’s README for
+implementation instructions and checkpoint questions.
 
 | Part | Topic | Main implementation and observations |
 |---|---|---|
@@ -66,13 +37,15 @@ inspect the packets again.
 | [07](part07/README.md) | Web of Trust | Key certification, ownertrust, and key validity |
 | [08](part08/README.md) | Key Revocation and Forward Secrecy | Private-key compromise, revocation distribution, and old-message decryption |
 
+This is an **RFC 4880 interoperability exercise** using RSA 3072-bit, AES-256,
+and SHA-256, not a recommended modern OpenPGP configuration. Preserve the shared
+tool’s settings. See [Part01](part01/README.md) and [Part02](part02/README.md) for
+key configuration and packet-format details.
+
 ## Materials and experiment boundaries
 
 - Each [Part guide](part01/README.md) and its `starter/`/`tests/`: Student code and Part checks.
-- [student.py](../../../labs/lab05/student.py): Connects Part functions to shared tools; student TODOs live in each Part's code.
 - [common.py](../../../labs/lab05/common.py): Shared tool for GnuPG with isolated keyrings and passphrase files.
-- [setup.py](../../../labs/lab05/setup.py): Prepares runtime fixtures by calling your Part01 functions.
-- [check.py](../../../labs/lab05/check.py): Checks actual encryption/decryption and rejection cases.
 - [data/message.txt](../../../labs/lab05/data/message.txt), [data/notice.txt](../../../labs/lab05/data/notice.txt): Synthetic inputs.
 - [Report template](REPORT_TEMPLATE.md): Record measurements and checkpoint answers.
 
@@ -83,19 +56,27 @@ real accounts, external mail servers, or public keyservers. Run all
 cryptographic operations for Parts01–08 inside Docker. The optional Thunderbird
 email exercise at the end is a separate exception using actual personal email.
 
-The automated check stores private keys and each participant's passphrase file
-separately inside the container under
-`/tmp/course-lab05/<session>/actors/<name>/`. Passphrase files use permissions
-`0600`, allowing only their owner to read and write. Keep only public exchange
-materials in the repository's `labs/lab05/output/checker/exchange/`. Never put private
-keys, passphrases, or raw session keys in the repository, shared directory,
-execution logs, or report. Session-key extraction in Parts02, 03, and 08 and
-private-key compromise in Part08 are **deliberate experiments using only
-runtime-generated practice material**. Record comparisons and success/failure
-only. Keep revocation certificates private until deliberately publishing them
-in Part08.
+Private keys and passphrases stay in the container’s `/tmp`; public results go
+to `labs/lab05/output/checker/exchange/`. Never place private keys, passphrases,
+or raw session keys in shared folders or reports. Use only generated practice
+material for compromise experiments, and keep revocation certificates private
+until their distribution in Part08.
 
 ## Environment preparation and execution order
+
+```mermaid
+flowchart LR
+    A["Prepare Docker environment"] --> B["Check materials · make test"]
+    B --> C["Part01 · implement create_identity and export_public_key"]
+    C --> D["setup · prepare keys for four participants"]
+    D --> E["Implement remaining functions → check each Part · Parts01–08"]
+```
+
+Passing `make test` does not mean the lab is complete.
+
+The automated checks below use separate keyrings for the four participants in
+one `course` container. The four role containers described later provide a
+separate way to observe each role directly.
 
 Start Docker, then rebuild the shared image from the **repository root on the
 host**. GnuPG is included in the Dockerfile; no separate package installation
@@ -119,16 +100,9 @@ The shared image inspected on 2026-12-08 has GnuPG **2.4.4** and libgcrypt
 **1.10.3**. Check your own build version and record actual packet observations.
 
 `make test` checks materials and tools and should pass with the TODOs unfinished.
-Record the actual GnuPG version and algorithm/interoperability options in your
-report. Select recipients and signers by full primary-key fingerprint rather
-than an email address or short key ID.
-For normal encryption, compare the recipient's full fingerprint with an
-independent trusted reference, then locally certify it. Before Part07, supplied
-fixture preparation performs fingerprint checking/local certification in an
-isolated sender keyring; Part07 implements and compares this with ownertrust.
-Only explicitly designated Part06 attack calls may use
-`allow_untrusted=True`. The shared wrapper and normal delivery retain the PGP
-trust policy.
+Record the actual GnuPG version and options in your report. Follow each Part’s
+instructions for key selection and trust verification; bypass trust checks only
+in the explicitly designated Part06 attack experiments.
 
 First implement `create_identity` and `export_public_key` in
 [Part01 student code](../../../labs/lab05/part01/starter/keys.py). Setup uses these functions, so key preparation is
@@ -190,17 +164,51 @@ python3 -m labs.lab05.check --part 1 --workspace labs/lab05/output/checker-sessi
 
 ### Direct observation in four role containers
 
-For role-based observation alongside the automated check, start four containers
-using the same shared image. Run these commands from the **repository root on
-the host**.
+The automated checker runs each participant’s actions for you. Role containers let
+you observe actions such as Alice encrypting and Bob decrypting in separate terminals.
+**You can implement and run the automated checks for Parts01–08 using only `course`.**
+
+In each role’s terminal, save public keys or ciphertexts to `/exchange`,
+then read those files from another role’s terminal.
+
+```mermaid
+flowchart LR
+    alice["Alice terminal<br/>lab05-alice"] <--> exchange["Shared folder /exchange<br/>Public keys · ciphertexts"]
+    charlie["Charlie terminal<br/>lab05-charlie"] <--> exchange
+    exchange <--> bob["Bob terminal<br/>lab05-bob"]
+    exchange <--> eve["Eve terminal<br/>lab05-eve"]
+```
+
+Arrows represent reading and writing shared files. Private keys stay in each
+container’s own `/tmp`.
+
+First start the four containers from the **repository root on the host**.
 
 ```console
 mkdir -p labs/lab05/output/manual-exchange
 docker compose -f docker/compose.yml --profile lab05 up -d lab05-alice lab05-bob lab05-charlie lab05-eve
-docker compose -f docker/compose.yml --profile lab05 exec lab05-alice bash
 ```
 
-Inside the **Alice container**, implement the Part01 functions before running:
+<a id="role-terminals"></a>
+
+**Open terminals for the roles:** Two terminal tabs are convenient for observing Alice
+and Bob. In each tab’s host shell, change to the repository root and run just the
+command for that role below. Do not run these commands inside `course`.
+
+| Terminal tab | Connection command |
+|---|---|
+| Alice | `docker compose -f docker/compose.yml exec lab05-alice bash` |
+| Bob | `docker compose -f docker/compose.yml exec lab05-bob bash` |
+| Charlie · add when needed | `docker compose -f docker/compose.yml exec lab05-charlie bash` |
+| Eve · add when needed | `docker compose -f docker/compose.yml exec lab05-eve bash` |
+
+You do not need all four tabs. To use one tab, run `exit` to return to the host,
+then connect to another role. `exit` closes only the connected shell; the container
+keeps running. Naming tabs after their roles helps distinguish them.
+
+**Initialize each role:** Implement Part01’s `create_identity` and `export_public_key`,
+then run the following commands inside each connected role container. Source files
+are shared, so implement the code once, but run `init` separately for each role’s keys.
 
 ```console
 cd /workspace
@@ -209,9 +217,8 @@ python3 -m labs.lab05.actor gpg -- --list-keys
 python3 -m labs.lab05.actor gpg -- --list-secret-keys
 ```
 
-On first use, `init` prompts twice for a nonempty practice passphrase. Repeat for the other
-roles by changing the service name to `lab05-bob`, `lab05-charlie`, or
-`lab05-eve`. Run each role's GnuPG commands through `actor gpg --`, as above.
+On first use, `init` prompts twice for a nonempty practice passphrase.
+Run each role’s GnuPG commands through `actor gpg --`, as above.
 `GNUPGHOME=/tmp/lab05/gnupg` resides in each container's independent tmpfs;
 exchange materials pass through `/exchange`. Its host path is
 `labs/lab05/output/manual-exchange/`, separate from automated check fixtures.

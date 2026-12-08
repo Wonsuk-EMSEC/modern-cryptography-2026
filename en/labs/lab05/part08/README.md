@@ -56,6 +56,17 @@ neither physically deletes the private key.
 
 **Revocation does not destroy the private key or restore the confidentiality of previously encrypted messages.**
 
+```mermaid
+flowchart LR
+    before["Before compromise<br/>Eve cannot decrypt archived messages"] --> leak["Bob's encryption subkey and passphrase leak<br/>Eve can decrypt archived messages"]
+    leak --> revoke["Distribute revocation information"]
+    revoke --> fresh["Updated sender<br/>New encryption to Bob rejected"]
+    revoke --> stale["Stale sender<br/>New encryption to Bob still possible"]
+    leak -.-> archive["Leaked key still decrypts archives<br/>after revocation"]
+```
+
+Revocation changes acceptance of new encryption; it does not erase leaked private keys or recorded ciphertexts.
+
 ## Experiments
 
 **Goal:** Distinguish private-key compromise, revocation distribution, and the
@@ -97,7 +108,7 @@ participants and participants without updated keys.
 
 Eve fails before compromise but reads old ciphertext after obtaining usable Bob decryption material. A refreshed peer rejects new encryption after revocation; a stale peer can still attempt it. Record that the compromised key continues decrypting old messages after revocation.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. Why can compromise of a long-term private key reveal past ciphertexts even when session keys differ per message?
 2. How do generating a revocation certificate, applying it locally, and distributing it to other participants differ?

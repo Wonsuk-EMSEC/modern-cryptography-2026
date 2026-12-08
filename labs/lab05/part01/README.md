@@ -14,6 +14,16 @@
 - 24페이지: **Key Ring**
 - 25페이지: **Key Management in GnuPG**
 
+```mermaid
+flowchart LR
+    host["호스트 터미널<br/>컨테이너 시작·접속"] --> course["course 터미널<br/>setup · Part01 검사"]
+    host -.-> alice["Alice 탭 · lab05-alice<br/>키 초기화·목록·지문 조회"]
+    host -.-> bob["Bob 탭 · lab05-bob<br/>키 초기화·목록·지문 조회"]
+```
+
+자동 검사는 `course` 하나로 실행합니다. 역할별로 직접 관찰할 때는
+[터미널 접속·초기화 안내](../README.md#role-terminals)에 따라 Alice·Bob 탭을 여세요.
+
 ## 준비와 수정할 파일
 
 선행 Part는 없습니다. 먼저 아래의 키 생성·공개키 내보내기 함수를 구현하고 실습 자료를 준비합니다.
@@ -22,12 +32,12 @@
 - [검사 코드: tests/check.py](tests/check.py)
 - [공통 GnuPG 도구](../common.py)와 [합성 입력](../data/)
 
-모든 명령은 공통 안내의 환경 준비를 마친 **course 컨테이너의 `/workspace`**에서 실행합니다.
+아래 준비·검사 명령은 공통 안내의 환경 준비를 마친 **course 컨테이너의 `/workspace`**에서 실행합니다.
 RSA 3072비트·AES-256·SHA-256의 호환성 설정과 공통 안내의 실습 범위를 따르세요.
 제공된 실행 중 생성 자료만 사용하며 개인키·비밀번호·원시 세션 키를 저장소,
 공유 폴더, 로그나 보고서에 남기지 않습니다.
 
-처음 준비할 때는 `create_identity`와 `export_public_key`를 구현한 뒤 다음 명령을 한 번 실행하세요. 기존 작업 공간이 있으면 생략합니다. 재생성 시 새 출력 경로를 사용하는 규칙은 [공통 안내](../README.md)를 따릅니다.
+처음 준비할 때는 `create_identity()`와 `export_public_key()`를 구현한 뒤 다음 명령을 한 번 실행하세요. 기존 작업 공간이 있으면 생략합니다. 재생성 시 새 출력 경로를 사용하는 규칙은 [공통 안내](../README.md)를 따릅니다.
 
 ```console
 python3 -m labs.lab05.setup --output labs/lab05/output/checker
@@ -44,7 +54,7 @@ python3 -m labs.lab05.part01.tests.check
 `make -C labs/lab05 grade PART=1`로도 같은 Part를 검사할 수 있습니다.
 다른 작업 공간을 준비했다면 검사에 `--workspace`로 같은 경로를 전달하세요.
 TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내되는 공개 산출물과
-실패 사례를 관찰하고, 아래 확인 질문 전체에 답하세요.
+실패 사례를 관찰하고, 아래 Checkpoint Questions 전체에 답하세요.
 
 ## 배경
 
@@ -71,8 +81,8 @@ GnuPG 버전과 keyboxd 설정에 따라 달라지므로 `pubring.kbx` 등의 �
 
 ## 실습 내용
 
-**목표:** PGP 키 구조와 공개키 배포를 이해합니다. `create_identity`,
-`export_public_key`, `import_key`, `primary_fingerprints`를 구현하세요.
+**목표:** PGP 키 구조와 공개키 배포를 이해합니다. `create_identity()`,
+`export_public_key()`, `import_key()`, `primary_fingerprints()`를 구현하세요.
 
 | Step | 수행할 실험 |
 |---|---|
@@ -84,7 +94,7 @@ GnuPG 버전과 keyboxd 설정에 따라 달라지므로 `pubring.kbx` 등의 �
 | 01-6 | 별도 신뢰 경로의 전체 지문과 비교한 뒤 정상 수신자 키를 로컬 인증 |
 | 01-7 | 개인키 Passphrase 보호와 자동 생성된 Revocation Certificate의 위치 확인 |
 
-`primary_fingerprints`는 주키의 전체 지문만 순서대로 반환하고 서브키 지문을
+`primary_fingerprints()`는 주키의 전체 지문만 순서대로 반환하고 서브키 지문을
 제외해야 합니다. 공개키 파일에 들어 있는 UID나 파일과 함께 전달된 지문만으로
 독립적인 신원 확인을 대체하지 마세요. 자동 검사에서는 독립적으로 준비한
 기준 지문을 비교 대상으로 제공합니다. 개인키나 비밀번호 자체를 출력할
@@ -93,7 +103,15 @@ GnuPG 버전과 keyboxd 설정에 따라 달라지므로 `pubring.kbx` 등의 �
 참고할 GnuPG 기능: `--full-generate-key`, `--list-keys`, `--list-secret-keys`,
 `--fingerprint`, `--armor --export`, `--import`, `--show-keys`.
 
-초기화한 역할 컨테이너에서 다음 공개 메타데이터를 직접 관찰하세요.
+**아래 명령은 course가 아닌 초기화한 Alice·Bob 역할 터미널에서 실행합니다.**
+먼저 `printenv LAB05_ACTOR`가 해당 탭에서 `alice` 또는 `bob`을 출력하는지
+확인하세요. 출력이 없거나 역할이 다르면 [접속 안내](../README.md#role-terminals)를 확인합니다.
+
+```console
+printenv LAB05_ACTOR
+```
+
+역할이 맞으면 다음 공개 메타데이터를 관찰하세요.
 
 ```console
 python3 -m labs.lab05.actor gpg -- --list-keys
@@ -113,7 +131,7 @@ gpgconf --list-dirs homedir
 
 주키·서브키는 각각 RSA 3072비트의 별도 지문을 가지며 용도는 [SC]·[E]로 구분됩니다. 바인딩 서명과 공개키만 포함한 Export를 확인하고, 전체 지문 비교 후 로컬 인증한 키가 정상 전달에 사용되는지 관찰합니다.
 
-**확인 질문**
+## Checkpoint Questions
 
 1. Primary Key와 Encryption Subkey의 용도와 지문은 어떻게 다른가요?
 2. 올바른 이메일·Key ID·Fingerprint가 각각 무엇을 증명하나요? 신뢰할 별도 채널이 필요한 이유는 무엇인가요?

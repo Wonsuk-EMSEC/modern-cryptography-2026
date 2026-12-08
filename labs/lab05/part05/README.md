@@ -36,7 +36,7 @@ python3 -m labs.lab05.part05.tests.check
 `make -C labs/lab05 grade PART=5`로도 같은 Part를 검사할 수 있습니다.
 다른 작업 공간을 준비했다면 검사에 `--workspace`로 같은 경로를 전달하세요.
 TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내되는 공개 산출물과
-실패 사례를 관찰하고, 아래 확인 질문 전체에 답하세요.
+실패 사례를 관찰하고, 아래 Checkpoint Questions 전체에 답하세요.
 
 ## 배경
 
@@ -45,15 +45,19 @@ TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내�
 Sign and Encrypt는 두 기능을 한 메시지에 결합합니다. 복호화 성공, 암호문 MDC
 검증, 전자서명 검증, 기대한 송신자 지문 확인을 **네 가지 판정**으로 구분하세요.
 
-```text
-PKESK (Tag 1)
-SEIPD (Tag 18)
-    One-Pass Signature (Tag 4)
-    Literal Data (Tag 11)
-    Signature (Tag 2)
+```mermaid
+flowchart LR
+    file["파일"] --> sign["Alice 개인키로 서명"]
+    sign --> encrypt["Bob에게 암호화"]
+    encrypt --> decrypt["Bob이 복호화<br/>MDC 확인"]
+    decrypt --> verify["서명 검증<br/>독립적으로 확인한 Alice 지문과 비교"]
+    verify --> decision{"모두 성공?"}
+    decision -->|예| accept["인증된 평문 저장"]
+    decision -->|아니요| reject["거부 · 기존 출력 보존"]
 ```
 
-위 그림은 주요 패킷만 나타내며 SEIPD v1의 MDC 등 내부 보호 정보를 생략합니다.
+메시지에는 PKESK(Tag 1)와 SEIPD(Tag 18)가 있고, SEIPD 내부의 주요 패킷은
+One-Pass Signature(Tag 4) → Literal Data(Tag 11) → Signature(Tag 2) 순서입니다.
 Signature Only 비교에는 [Part04](../part04/README.md)의 분리 서명도 사용합니다.
 [RFC 4880 §§5.4, 11.3](https://www.rfc-editor.org/rfc/rfc4880.html#section-11.3)
 
@@ -96,7 +100,7 @@ Part04의 Signature Only 결과를 가져와 다음 표를 작성하세요. 암�
 
 Encryption Only·Signature Only·Sign and Encrypt 각각에서 네 판정을 따로 기록합니다. 해당하지 않는 복호화·MDC 항목은 N/A로 구분합니다. Eve도 Bob에게 유효한 암호문을 만들 수 있고, Eve의 유효한 서명은 Alice의 신원을 충족하지 않습니다. 결합 메시지의 외부·내부 패킷을 실제로 확인합니다.
 
-**확인 질문**
+## Checkpoint Questions
 
 1. Bob만 복호화할 수 있다는 사실로 Alice가 보냈다고 결론 내릴 수 있나요?
 2. 인라인 서명 패킷은 암호화된 메시지의 어디에 있으며 언제 관찰할 수 있나요?

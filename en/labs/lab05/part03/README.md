@@ -48,6 +48,25 @@ PKESK packets. K1/K2/K3/K4 labels in the actual page 37 diagram
 refer to **recipient-specific protections of the same session key**, not
 different session keys. [RFC 4880 §5.1](https://www.rfc-editor.org/rfc/rfc4880.html#section-5.1)
 
+```mermaid
+flowchart LR
+    key["Same session key K"] --> bob["Protect with Bob's public key"]
+    key --> charlie["Protect with Charlie's public key"]
+    key --> alice["Protect with Alice's public key"]
+    file["Original file"] --> aes["Encrypt once with K"]
+    key --> aes
+    subgraph message["Three recipients · one message"]
+        b["PKESK for Bob"]
+        c["PKESK for Charlie"]
+        a["PKESK for Alice"]
+        data["One SEIPD"]
+    end
+    bob --> b
+    charlie --> c
+    alice --> a
+    aes --> data
+```
+
 Measure uncompressed **Binary OpenPGP messages** to exclude armor/compression
 effects. Do not assume a fixed theoretical ciphertext length; measure PKESK
 count, SEIPD count, and actual ciphertext bytes.
@@ -87,7 +106,7 @@ Explain the relative contribution of adding a recipient as file size grows.
 
 Observe one PKESK per recipient and one SEIPD. All designated recipients of one ciphertext recover the same session key/plaintext; Eve fails. Record actual lengths for all nine configurations without assuming fixed ciphertext sizes.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. How do file data and session-key transport each change when a recipient is added?
 2. What results do you expect when comparing session keys among recipients of one ciphertext versus across separate ciphertexts?

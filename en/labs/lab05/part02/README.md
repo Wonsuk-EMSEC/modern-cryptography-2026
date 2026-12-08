@@ -47,10 +47,17 @@ the recipient's RSA public key. This interoperability exercise uses
 **RSAES-PKCS1-v1_5** for session-key transport, distinct from message-signature
 RSASSA-PKCS1-v1_5 in purpose and encoding.
 
-```text
-Session Key K + Message M -> Symmetric Encryption -> SEIPD
-Session Key K + Bob's Public Key -> Public-Key Encryption -> PKESK
-OpenPGP Message = PKESK || SEIPD
+```mermaid
+flowchart LR
+    file["Original file"] --> aes["AES-256 encryption"]
+    key["Random session key K"] --> aes
+    key --> rsa["Protect K with Bob's RSA public key"]
+    subgraph message["OpenPGP message to deliver"]
+        pkesk["PKESK · protected session key"]
+        seipd["SEIPD · encrypted file"]
+    end
+    rsa --> pkesk
+    aes --> seipd
 ```
 
 Key version and packet version differ. Inspect **PKESK v3 (Tag 1)** and
@@ -113,7 +120,7 @@ Features to consult: `--encrypt`, `--decrypt`, `--list-packets`, `--dearmor`,
 
 Bob recovers the original; Alice/Eve fail. Independent encryptions produce different ciphertexts/session keys. The AES-256 session-key algorithm identifier is `9`, with 32 key bytes (64 hexadecimal digits). Session-key-only decryption succeeds in an empty keyring. Inspect PKESK v3/SEIPD v1 and disabled compression, not tags alone. Tampering must fail by exit/status checks while preserving previous verified output.
 
-**Checkpoint questions**
+## Checkpoint Questions
 
 1. Why can two ciphertexts of the same plaintext differ, and what are the respective roles of RSA and AES?
 2. What does successful decryption using only a session key in an environment without private keys demonstrate?

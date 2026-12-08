@@ -37,7 +37,7 @@ python3 -m labs.lab05.part02.tests.check
 `make -C labs/lab05 grade PART=2`로도 같은 Part를 검사할 수 있습니다.
 다른 작업 공간을 준비했다면 검사에 `--workspace`로 같은 경로를 전달하세요.
 TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내되는 공개 산출물과
-실패 사례를 관찰하고, 아래 확인 질문 전체에 답하세요.
+실패 사례를 관찰하고, 아래 Checkpoint Questions 전체에 답하세요.
 
 ## 배경
 
@@ -45,10 +45,17 @@ TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내�
 보호합니다. 이 호환성 실습에서 RSA 세션 키 전달은 **RSAES-PKCS1-v1_5**이며,
 메시지 서명의 RSASSA-PKCS1-v1_5와 다른 용도·인코딩입니다.
 
-```text
-Session Key K + Message M -> Symmetric Encryption -> SEIPD
-Session Key K + Bob's Public Key -> Public-Key Encryption -> PKESK
-OpenPGP Message = PKESK || SEIPD
+```mermaid
+flowchart LR
+    file["원본 파일"] --> aes["AES-256 암호화"]
+    key["무작위 세션 키 K"] --> aes
+    key --> rsa["Bob의 RSA 공개키로 K 보호"]
+    subgraph message["전달할 OpenPGP 메시지"]
+        pkesk["PKESK · 보호된 세션 키"]
+        seipd["SEIPD · 암호화된 파일"]
+    end
+    rsa --> pkesk
+    aes --> seipd
 ```
 
 키 버전과 패킷 버전은 다릅니다. 여기서는 v4 키, **PKESK v3(Tag 1)**,
@@ -110,7 +117,7 @@ SEIPD v2는 AEAD를 사용하는 현대 형식입니다. 여기서는 차이만 
 
 Bob은 원본을 복구하고 Alice·Eve는 실패합니다. 독립 암호화의 암호문·세션 키는 다르고, AES-256 세션 키의 알고리즘 식별자는 `9`, 키 길이는 32바이트(64자리 16진수)입니다. 빈 키링의 세션 키 단독 복호화가 성공해야 합니다. 태그뿐 아니라 PKESK v3·SEIPD v1과 압축 부재를 확인하고, 변조 시 종료 코드·상태가 실패를 나타내며 기존 정상 출력이 보존되는지 확인합니다.
 
-**확인 질문**
+## Checkpoint Questions
 
 1. 동일 평문의 두 암호문이 달라지는 이유와 RSA·AES의 역할을 설명하세요.
 2. 개인키 없는 환경에서 세션 키만으로 복호화한 결과가 의미하는 것은 무엇인가요?

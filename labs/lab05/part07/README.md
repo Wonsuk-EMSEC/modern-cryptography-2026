@@ -40,7 +40,7 @@ python3 -m labs.lab05.part07.tests.check
 `make -C labs/lab05 grade PART=7`로도 같은 Part를 검사할 수 있습니다.
 다른 작업 공간을 준비했다면 검사에 `--workspace`로 같은 경로를 전달하세요.
 TODO가 남아 있으면 실패하는 것이 정상입니다. 출력에 안내되는 공개 산출물과
-실패 사례를 관찰하고, 아래 확인 질문 전체에 답하세요.
+실패 사례를 관찰하고, 아래 Checkpoint Questions 전체에 답하세요.
 
 ## 배경
 
@@ -61,6 +61,18 @@ Certification**으로 만듭니다. 화면의 지문 확인, 인증 서명, Owne
 위임되는 횟수가 아닙니다. 일반 인증 서명은 인증자의 Ownertrust를 다른 키로
 전파하지 않습니다. **OpenPGP Trust Signature에 의한 신뢰 위임은 범위에서
 제외**합니다. [GnuPG 신뢰 문턱값](https://www.gnupg.org/documentation/manuals/gnupg/GPG-Configuration-Options.html)
+
+```mermaid
+flowchart LR
+    subgraph view["Alice 키링에서 판단 · 실험 B"]
+        alice["Alice<br/>자기 키: Ultimate"] -->|Bob 키를 로컬 인증| bob["Bob<br/>Validity: Full"]
+        bob -->|Charlie 키를 배포 가능 인증| charlie["Charlie<br/>Validity: Bob의 Ownertrust에 따라 변화"]
+        trust["Alice가 정하는 Bob의 Ownertrust<br/>Unknown · Never · Marginal · Full"] -.->|인증자로서 신뢰할 정도| bob
+    end
+```
+
+실선은 키 인증, 점선은 Alice의 로컬 Ownertrust 설정입니다. Bob의 인증이 포함된
+Charlie 공개키를 Alice가 가져온 뒤 평가하며, Ownertrust가 Charlie에게 전파되는 것은 아닙니다.
 
 ## 실습 내용
 
@@ -158,7 +170,7 @@ Ownertrust 값 `3`과 같은 코드가 아닙니다. `--list-sigs`, `--check-sig
 
 A에서는 Bob의 Ownertrust 네 설정 모두에서 직접 인증된 Bob의 Validity가 Full입니다. B·C·D에서는 위 경로와 문턱값에 따른 의미를 실제 trustdb 출력과 비교합니다. `unknown`·`undefined` 등 표시와 의미를 구분해 원시 Validity 코드도 기록하며, 결과를 고정 문자열이나 모의 계산으로 대체하지 않습니다.
 
-**확인 질문**
+## Checkpoint Questions
 
 1. Alice가 Bob을 직접 인증하는 것과 Bob의 Ownertrust를 Full로 설정하는 것은 어떻게 다른가요?
 2. Unknown·Never·Marginal·Full에서 관찰한 Charlie의 유효성과 문턱값의 관계를 설명하세요.
